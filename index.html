@@ -1,21 +1,80 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#39765a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="رفيق يومي"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><title>رفيق يومي</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6ef;color:#263a2e;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial;padding:env(safe-area-inset-top) 15px env(safe-area-inset-bottom)}main{max-width:600px;margin:auto;padding:20px 0}header{text-align:center;padding:14px}h1{color:#315e47}.card{background:white;border:1px solid #e5ebe2;border-radius:22px;padding:18px;margin:14px 0}.datebar,.head,.row,.add{display:flex;align-items:center;gap:9px}.date{flex:1;text-align:center;font-weight:600}button{border:0;border-radius:12px;padding:10px 13px;background:#eaf1e8;color:#39765a;font:inherit} .today{font-size:13px}.head{justify-content:space-between;margin-bottom:12px}.head strong{font-size:22px;color:#39765a}.track{height:11px;background:#edf1eb;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:#39765a}.note{color:#7c887e;font-size:13px;margin-top:10px}.task{display:flex;align-items:center;gap:12px;padding:14px 10px;border:1px solid #e5ebe2;border-radius:15px;margin:10px 0}.task.done{background:#f1f7f0}.task input{width:23px;height:23px;accent-color:#39765a}.task label{flex:1;font-size:17px}.task.done label{color:#718574;text-decoration:line-through}.delete{background:transparent;color:#aaa;font-size:21px}input[type=text]{min-width:0;flex:1;border:1px solid #e5ebe2;border-radius:12px;padding:12px;font:inherit}.add button{background:#39765a;color:white;white-space:nowrap}.quiet{background:transparent;color:#89958b;font-size:13px}.footer{text-align:center;color:#7c887e;font-size:12px}
-</style></head><body><main><header><div style="font-size:34px">🌙</div><h1>رفيق يومي</h1><p>خطوة صغيرة كل يوم، وأثر جميل مع الوقت</p></header>
-<section class="card datebar"><button id="prev">‹</button><div class="date" id="date"></div><button id="next">›</button><button class="today" id="today">اليوم</button></section>
-<section class="card"><div class="head"><span>إنجاز اليوم</span><strong id="percent">0%</strong></div><div class="track"><div class="bar" id="bar"></div></div><div class="note" id="note"></div></section>
-<section class="card"><div id="tasks"></div><form class="add" id="form"><input id="new" type="text" maxlength="80" placeholder="أضيفي عملاً يومياً..."><button>إضافة +</button></form></section>
-<section class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><button class="quiet" id="reset">إلغاء علامات اليوم</button><button class="quiet" id="export">تصدير السجل</button></div></section><p class="footer">🌿 بياناتك محفوظة على هذا الجهاز</p></main>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#39765a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="رفيق يومي">
+<link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<title>رفيق يومي</title>
+<style>
+:root{--bg:#f4f6ef;--card:#fff;--ink:#263a2e;--muted:#7c887e;--green:#39765a;--soft:#eaf1e8;--line:#e5ebe2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#eef4ec,#f8f5ed);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial;padding:env(safe-area-inset-top) 15px env(safe-area-inset-bottom)}
+main{max-width:620px;margin:auto;padding:18px 0 30px}header{text-align:center;padding:12px}h1{color:#315e47;margin:7px 0}header p{color:var(--muted);font-size:14px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:17px;margin:14px 0;box-shadow:0 6px 20px #25452b08}
+.flex{display:flex;align-items:center;gap:9px}.date{flex:1;text-align:center;font-weight:600;font-size:14px}
+button{border:0;border-radius:12px;padding:10px 13px;background:var(--soft);color:var(--green);font:inherit;cursor:pointer}
+button:active{transform:scale(.98)}.small{font-size:13px;padding:8px 10px}.section-title{font-size:18px;color:#315e47;margin:0 0 13px}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.head strong{font-size:22px;color:var(--green)}
+.track{height:10px;background:#edf1eb;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:#39765a;border-radius:20px;transition:width .2s}.muted{color:var(--muted);font-size:13px;margin-top:9px}
+.item{border:1px solid var(--line);border-radius:16px;padding:13px;margin:10px 0}.itemtop{display:flex;align-items:center;gap:10px;justify-content:space-between}.label{font-weight:600}
+select,input[type=number],input[type=text]{font:inherit;border:1px solid #dce5da;border-radius:11px;background:#fff;color:var(--ink);padding:10px;max-width:100%}
+select{width:100%;margin-top:10px}.field{margin-top:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}.field input[type=number]{width:105px;direction:ltr;text-align:center}
+input[type=checkbox]{width:21px;height:21px;accent-color:var(--green)}
+.total{background:#f0f6ee;border-radius:12px;padding:10px;margin-top:10px;color:#315e47;font-size:14px}
+.add{display:flex;gap:8px;margin-top:12px}.add input{flex:1;min-width:0}.add button{background:var(--green);color:white}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0}.actionrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media(max-width:380px){.card{padding:14px}.date{font-size:12px}.item{padding:11px}}
+</style></head>
+<body><main>
+<header><div style="font-size:34px">🌙</div><h1>رفيق يومي</h1><p>عباداتكِ، خطوة بخطوة</p></header>
+<section class="card flex"><button id="prev">‹</button><div class="date" id="dateText"></div><button id="next">›</button><button class="small" id="today">اليوم</button></section>
+<section class="card"><div class="head"><span>إنجاز اليوم</span><strong id="percent">0%</strong></div><div class="track"><div class="bar" id="bar"></div></div><div class="muted" id="summary"></div></section>
+<section class="card">
+<h2 class="section-title">صلاة الفجر</h2>
+<div class="item"><div class="itemtop"><span class="label">حالة الصلاة</span></div>
+<select id="fajr"><option value="none">لم أسجّل بعد</option><option value="ontime">صليتُها في وقتها</option><option value="late">صليتُها متأخرة</option></select>
+</div>
+</section>
+<section class="card">
+<h2 class="section-title">الذكر</h2>
+<div class="item"><div class="itemtop"><span class="label">عدد أذكار اليوم</span><span class="muted" style="margin:0">أدخلي العدد</span></div>
+<div class="field"><input id="dhikrCount" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="عدد الذكر اليومي"><span>ذكرًا</span></div>
+<div class="total" id="dhikrTotal">المجموع التراكمي: 0 ذكر</div>
+</div>
+</section>
+<section class="card">
+<h2 class="section-title">ورد سورة البقرة</h2>
+<div class="item"><div class="itemtop"><span class="label">ورد اليوم</span></div>
+<select id="baqaraMode"><option value="none">لم أقرأ بعد</option><option value="partial">قرأتُ جزءًا منها</option><option value="complete">أكملتُ سورة البقرة</option></select>
+<div id="partialFields" class="field" style="display:none"><label for="verses">عدد الآيات المقروءة (اختياري):</label><input id="verses" type="number" min="1" max="286" step="1" inputmode="numeric" placeholder="مثلاً 30"></div>
+<div class="muted">عدد آيات سورة البقرة: 286</div>
+</div>
+</section>
+<section class="card"><h2 class="section-title">أعمال أخرى</h2><div id="customTasks"></div>
+<form class="add" id="addForm"><input id="newTask" type="text" maxlength="70" placeholder="أضيفي عملاً يومياً"><button type="submit">إضافة +</button></form></section>
+<section class="card actionrow"><button class="small" id="reset">إعادة ضبط هذا اليوم</button><button class="small" id="export">تصدير نسخة احتياطية</button></section>
+<p class="footer">تُحفظ بياناتك على هذا الجهاز وفي هذا المتصفح 🌿</p>
+</main>
 <script>
-const DEFAULT=["صلاة الفجر","ذكر","ورد سورة البقرة"],KEY="rafiq-yawmi-v1";let date=new Date();date.setHours(0,0,0,0);let db={};try{db=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
-const key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
-function today(){let k=key(date);if(!db[k])db[k]={tasks:DEFAULT.map((name,i)=>({id:"d"+i,name,done:false,base:true}))};return db[k]}
-function save(){localStorage.setItem(KEY,JSON.stringify(db))}
-function render(){let day=today();document.getElementById("date").textContent=date.toLocaleDateString("ar-TN",{weekday:"long",year:"numeric",month:"long",day:"numeric"});let host=document.getElementById("tasks");host.innerHTML="";
-day.tasks.forEach(t=>{let r=document.createElement("div");r.className="task"+(t.done?" done":"");let c=document.createElement("input");c.type="checkbox";c.checked=t.done;c.id=t.id;c.onchange=()=>{t.done=c.checked;save();render()};let l=document.createElement("label");l.htmlFor=t.id;l.textContent=t.name;r.append(c,l);if(!t.base){let x=document.createElement("button");x.className="delete";x.textContent="×";x.onclick=()=>{day.tasks=day.tasks.filter(a=>a.id!==t.id);save();render()};r.append(x)}host.append(r)});
-let n=day.tasks.filter(t=>t.done).length,total=day.tasks.length,p=total?Math.round(100*n/total):0;document.getElementById("percent").textContent=p+"%";document.getElementById("bar").style.width=p+"%";document.getElementById("note").textContent=`أنجزتِ ${n} من ${total} أعمال`}
-document.getElementById("prev").onclick=()=>{date.setDate(date.getDate()-1);render()};document.getElementById("next").onclick=()=>{date.setDate(date.getDate()+1);render()};document.getElementById("today").onclick=()=>{date=new Date();date.setHours(0,0,0,0);render()};
-document.getElementById("form").onsubmit=e=>{e.preventDefault();let i=document.getElementById("new"),v=i.value.trim();if(v){today().tasks.push({id:"u"+Date.now(),name:v,done:false,base:false});i.value="";save();render()}};
-document.getElementById("reset").onclick=()=>{if(confirm("إلغاء علامات هذا اليوم؟")){today().tasks.forEach(t=>t.done=false);save();render()}};
-document.getElementById("export").onclick=()=>{let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.href=u;a.download="rafiq-yawmi-records.json";a.click();URL.revokeObjectURL(u)};
+const KEY="rafiq-yawmi-data-v2";let selected=new Date();selected.setHours(0,0,0,0);let db={};try{db=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const k=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function day(){let id=k(selected);if(!db[id])db[id]={fajr:"none",dhikr:0,baqara:"none",verses:"",custom:[]};return db[id]}
+function allDhikr(){return Object.values(db).reduce((s,d)=>s+Math.max(0,Number(d.dhikr)||0),0)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert("تعذّر حفظ البيانات في المتصفح.")}}
+function render(){
+ const d=day();document.getElementById("dateText").textContent=selected.toLocaleDateString("ar-TN",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ document.getElementById("fajr").value=d.fajr||"none";document.getElementById("dhikrCount").value=Number(d.dhikr)||0;document.getElementById("dhikrTotal").textContent="المجموع التراكمي: "+allDhikr().toLocaleString("ar-TN")+" ذكر";
+ document.getElementById("baqaraMode").value=d.baqara||"none";document.getElementById("verses").value=d.verses||"";document.getElementById("partialFields").style.display=d.baqara==="partial"?"flex":"none";
+ const host=document.getElementById("customTasks");host.innerHTML="";(d.custom||[]).forEach((t,i)=>{let r=document.createElement("div");r.className="item flex";let c=document.createElement("input");c.type="checkbox";c.checked=!!t.done;c.onchange=()=>{t.done=c.checked;save();render()};let l=document.createElement("span");l.style.flex="1";l.textContent=t.name;r.append(c,l);let x=document.createElement("button");x.className="small";x.textContent="حذف";x.onclick=()=>{d.custom.splice(i,1);save();render()};r.append(x);host.append(r)});
+ let completed=(d.fajr!=="none"?1:0)+(Number(d.dhikr)>0?1:0)+(d.baqara!=="none"?1:0)+(d.custom||[]).filter(t=>t.done).length,total=3+(d.custom||[]).length,p=Math.round(100*completed/total);
+ document.getElementById("percent").textContent=p+"%";document.getElementById("bar").style.width=p+"%";document.getElementById("summary").textContent=`تم تسجيل ${completed} من ${total} أعمال/عبادات`;
+}
+document.getElementById("fajr").onchange=e=>{day().fajr=e.target.value;save();render()};
+document.getElementById("dhikrCount").oninput=e=>{day().dhikr=Math.max(0,parseInt(e.target.value||"0",10)||0);save();render()};
+document.getElementById("baqaraMode").onchange=e=>{day().baqara=e.target.value;if(e.target.value!=="partial")day().verses="";save();render()};
+document.getElementById("verses").oninput=e=>{let n=parseInt(e.target.value||"",10);day().verses=(!Number.isNaN(n)&&n>0)?String(Math.min(286,n)):"";save();render()};
+document.getElementById("prev").onclick=()=>{selected.setDate(selected.getDate()-1);render()};document.getElementById("next").onclick=()=>{selected.setDate(selected.getDate()+1);render()};document.getElementById("today").onclick=()=>{selected=new Date();selected.setHours(0,0,0,0);render()};
+document.getElementById("addForm").onsubmit=e=>{e.preventDefault();let input=document.getElementById("newTask"),v=input.value.trim();if(v){day().custom.push({name:v,done:false});input.value="";save();render()}};
+document.getElementById("reset").onclick=()=>{if(confirm("إعادة ضبط بيانات هذا اليوم فقط؟")){db[k(selected)]={fajr:"none",dhikr:0,baqara:"none",verses:"",custom:[]};save();render()}};
+document.getElementById("export").onclick=()=>{let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.href=u;a.download="rafiq-yawmi-backup.json";a.click();URL.revokeObjectURL(u)};
 render();if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script></body></html>
